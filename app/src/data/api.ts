@@ -1,6 +1,6 @@
 import type {
   Activity, Asset, Caption, VideoRequest, StyleReference, Comment, MfaFactor, Notification, ProductionJob, ContentItem, ContentType, Invitation, Platform, Profile, Role, Script, ScriptUnit,
-  Session, Settings, SocialConnection, Style,
+  Session, Settings, SocialConnection, Style, PendingSignup,
 } from '../lib/types';
 
 export interface Snapshot {
@@ -50,6 +50,9 @@ export interface Api {
   archiveReference(id: string, archived: boolean): Promise<void>;
   /** Creates a draft style for Claude to build from references (admins). */
   requestStyle(r: { name: string; content_type: ContentType; reference_ids: string[]; note: string }): Promise<Style>;
+  listPending(): Promise<PendingSignup[]>;
+  approveMember(id: string, role: Role): Promise<void>;
+  declineMember(id: string): Promise<void>;
   updateProfile(id: string, patch: Partial<Pick<Profile, 'role' | 'active' | 'full_name'>>): Promise<void>;
   invite(email: string, role: Role): Promise<void>;
   revokeInvite(email: string): Promise<void>;

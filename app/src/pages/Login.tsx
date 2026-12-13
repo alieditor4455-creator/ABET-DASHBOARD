@@ -60,7 +60,7 @@ export function Pending() {
       <div className="panel login">
         <span className="e-ico" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--s-review-bg)', color: 'var(--s-review)', display: 'grid', placeItems: 'center' }}><Icon name="clock" /></span>
         <h1 style={{ fontSize: 22 }}>Waiting for approval</h1>
-        <p style={{ color: 'var(--text-2)' }}>Hi {profile?.full_name}. Your account is created. An ABET admin needs to approve it before you can see the workspace. Ask them to open <b>Admin Panel → Team</b>.</p>
+        <p style={{ color: 'var(--text-2)' }}>Hi {profile?.full_name}. Your account is created. The ABET super admin has been notified and needs to approve it before you can see the workspace. Tap <b>Check again</b> once they tell you it’s done.</p>
         <div style={{ display: 'flex', gap: 8 }}><button className="btn" onClick={() => refresh()}><Icon name="refresh" size={16} />Check again</button><button className="btn ghost" onClick={() => api.signOut()}>Sign out</button></div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Api, ItemPatch, NewItem, NewScript, Snapshot } from './api';
-import type { Activity, Asset, Caption, Comment, ContentItem, MfaFactor, Notification, ProductionJob, Platform, Profile, Role, Script, Session, Settings, Style, StyleReference } from '../lib/types';
+import type { Activity, Asset, Caption, Comment, ContentItem, MfaFactor, Notification, PendingSignup, ProductionJob, Platform, Profile, Role, Script, Session, Settings, Style, StyleReference } from '../lib/types';
 import { TYPES } from '../lib/constants';
 
 const BUCKET = 'content';
@@ -137,6 +137,9 @@ export function createSupabaseApi(url: string, key: string): Api {
         source_reference_ids: r.reference_ids, claude_requested_at: new Date().toISOString(), claude_requested_by: uid, claude_note: r.note.trim() || null, created_by: uid,
       }).select().single()) as Style;
     },
+    async listPending() { const r = await sb.rpc('pending_signups'); if (r.error) throw new Error(r.error.message); return (r.data ?? []) as PendingSignup[]; },
+    async approveMember(id, role) { const r = await sb.rpc('approve_member', { p_id: id, p_role: role }); if (r.error) throw new Error(r.error.message); },
+    async declineMember(id) { const r = await sb.rpc('decline_member', { p_id: id }); if (r.error) throw new Error(r.error.message); },
     async updateProfile(id, patch) { ok(await sb.from('profiles').update(patch).eq('id', id)); },
     async invite(email, role: Role) { ok(await sb.from('invitations').upsert({ email: email.trim().toLowerCase(), role, invited_by: uid })); },
     async revokeInvite(email) { ok(await sb.from('invitations').delete().eq('email', email)); },

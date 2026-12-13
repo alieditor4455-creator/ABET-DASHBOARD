@@ -35,8 +35,15 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000002','Writer@abet.test','{"full_name":"Hira K."}'),
   ('00000000-0000-0000-0000-000000000003','compliance@abet.test','{"full_name":"Mariam Q."}'),
   ('00000000-0000-0000-0000-000000000004','stranger@example.com','{"full_name":"Stranger"}');
-select pg_temp.check('invited writer is active scriptwriter',
-  $q$ do $d$ begin if (select role::text||active::text from public.profiles where id='00000000-0000-0000-0000-000000000002') <> 'scriptwritertrue' then raise exception 'wrong'; end if; end $d$ $q$, false);
+select pg_temp.check('invited writer waits for approval with the invited role',
+  $q$ do $d$ begin if (select role::text||active::text from public.profiles where id='00000000-0000-0000-0000-000000000002') <> 'scriptwriterfalse' then raise exception 'wrong'; end if; end $d$ $q$, false);
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+select pg_temp.check('super admin approves writer', $q$ select public.approve_member('00000000-0000-0000-0000-000000000002','scriptwriter') $q$, false);
+select pg_temp.check('super admin approves compliance', $q$ select public.approve_member('00000000-0000-0000-0000-000000000003','compliance_reviewer') $q$, false);
+reset role;
+select pg_temp.check('approved writer is active scriptwriter, invitation used',
+  $q$ do $d$ begin if (select role::text||active::text from public.profiles where id='00000000-0000-0000-0000-000000000002') <> 'scriptwritertrue'
+     or (select accepted_at from public.invitations where email='writer@abet.test') is null then raise exception 'wrong'; end if; end $d$ $q$, false);
 select pg_temp.check('uninvited sign-up is inactive',
   $q$ do $d$ begin if (select active from public.profiles where id='00000000-0000-0000-0000-000000000004') then raise exception 'active'; end if; end $d$ $q$, false);
 

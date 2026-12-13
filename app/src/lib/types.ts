@@ -14,6 +14,7 @@ export type StyleCategory = 'video' | 'motion' | 'graphic' | 'ad' | 'pdf';
 export type Platform = 'IG' | 'FB' | 'YT' | 'TT' | 'LI' | 'X';
 
 export interface Profile { id: string; full_name: string; role: Role; active: boolean; created_at?: string }
+export interface PendingSignup { id: string; full_name: string; email: string; role: Role; invited: boolean; created_at: string }
 export interface Invitation { email: string; role: Role; created_at: string; accepted_at: string | null }
 
 export interface Style {

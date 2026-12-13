@@ -176,6 +176,18 @@ export function createDemoApi(): Api {
       const n: Style = { description: '', motif: 'mini', complexity: 'Medium', spec: [], is_custom: true, archived: false, content_type: null, status: 'draft', active: false, reference_asset_ids: [], preview_asset_id: null, template_kind: null, template_version: 0, output_formats: [], required_assets: [], execution_config: {}, ...s, id: uuid() } as Style;
       styles.push(n); return n;
     },
+    async listPending() {
+      if (!can('team.manage')) return [];
+      return profiles.filter((p) => !p.active).map((p) => ({ id: p.id, full_name: p.full_name, email: p.id === 'demo-new' ? 'new.person@gmail.com' : `${p.full_name.split(' ')[0].toLowerCase()}@example.com`, role: p.role, invited: invitations.some((i) => i.role === p.role), created_at: p.created_at ?? new Date().toISOString() }));
+    },
+    async approveMember(id, role) {
+      if (me.role !== 'super_admin') fail('Only a super admin can approve new members');
+      const p = profiles.find((x) => x.id === id); if (p) Object.assign(p, { role, active: true });
+    },
+    async declineMember(id) {
+      if (me.role !== 'super_admin') fail('Only a super admin can decline sign-ups');
+      const i = profiles.findIndex((x) => x.id === id && !x.active); if (i >= 0) profiles.splice(i, 1);
+    },
     async updateProfile(id, patch) {
       if (!can('team.manage')) fail('Only admins can change roles');
       if (id === me.id && (patch.role || patch.active !== undefined)) fail('You cannot change your own role');

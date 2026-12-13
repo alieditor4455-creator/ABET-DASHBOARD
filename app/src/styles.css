@@ -679,3 +679,7 @@ button.link{background:none;border:0;padding:0;cursor:pointer}
 .pw-eye:hover{color:var(--text);background:var(--surface-3)}
 .pw-eye:focus-visible{outline:2px solid var(--accent,#AE1818);outline-offset:1px}
 .pw-input::-ms-reveal{display:none}
+.pending-row{flex-wrap:wrap}
+.pending-row .st-t{min-width:0;flex:1}
+.pending-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){.pending-actions{width:100%}.pending-actions .select{flex:1;min-width:0}}

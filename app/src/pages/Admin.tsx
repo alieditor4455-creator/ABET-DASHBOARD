@@ -5,7 +5,7 @@ import { Avatar, Chip, Empty, Modal, Notice, Panel, Switch } from '../components
 import { HANDLES, PERM_LABEL, PLAT, PLAT_KEYS, ROLES, ROLE_LABEL, ROLE_PERMS, TYPES, TYPE_KEYS } from '../lib/constants';
 import { ago } from '../lib/format';
 import { linkProps, navigate } from '../lib/router';
-import type { Activity, Permission, Role } from '../lib/types';
+import type { Activity, PendingSignup, Permission, Role } from '../lib/types';
 
 const TABS = [['team', 'Team', 'users'], ['activity', 'Activity', 'clock'], ['roles', 'Roles & permissions', 'lock'], ['social', 'Social connections', 'at'], ['brand', 'Brand assets', 'brand'], ['styles', 'Creative styles', 'palette'], ['storage', 'Storage', 'drive'], ['backup', 'Backup', 'download'], ['auto', 'Automation', 'zap']] as const;
 
@@ -24,6 +24,45 @@ export function Admin({ params }: { params: URLSearchParams }) {
   );
 }
 
+function PendingApprovals({ isSuper, count }: { isSuper: boolean; count: number }) {
+  const { api, run } = useStore();
+  const [list, setList] = useState<PendingSignup[] | null>(null);
+  const [roles, setRoles] = useState<Record<string, Role>>({});
+  const [decline, setDecline] = useState<PendingSignup | null>(null);
+  const load = useCallback(() => { api.listPending().then(setList).catch(() => setList([])); }, [api]);
+  useEffect(() => { load(); }, [load, count]);
+  if (!list || list.length === 0) return null;
+  const roleOf = (p: PendingSignup) => roles[p.id] ?? p.role;
+  return (
+    <Panel icon="clock" title={`Waiting for approval (${list.length})`}>
+      <p className="muted" style={{ margin: '4px 0 8px', fontSize: 13 }}>
+        {isSuper ? 'Sign-ups need your approval before they can see anything. Check the email is someone you know, choose their role, then approve.' : 'Only a super admin can approve or decline sign-ups.'}
+      </p>
+      {list.map((p) => (
+        <div key={p.id} className="setting pending-row">
+          <Avatar profile={{ id: p.id, full_name: p.full_name, role: p.role, active: false }} />
+          <div className="st-t"><b>{p.full_name}</b><span style={{ overflowWrap: 'anywhere' }}>{p.email} · {p.invited ? `invited as ${ROLE_LABEL[p.role]}` : 'not invited'} · {new Date(p.created_at).toLocaleDateString()}</span></div>
+          {isSuper && (
+            <div className="pending-actions">
+              <select className="select sm" value={roleOf(p)} aria-label={`Role for ${p.full_name}`} onChange={(e) => setRoles({ ...roles, [p.id]: e.target.value as Role })}>
+                {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              </select>
+              <button className="btn sm primary" onClick={async () => { const r = await run(() => api.approveMember(p.id, roleOf(p)), `${p.full_name} can now sign in as ${ROLE_LABEL[roleOf(p)]}`); if (r !== undefined) load(); }}><Icon name="check" size={16} />Approve</button>
+              <button className="btn sm ghost" onClick={() => setDecline(p)}>Decline</button>
+            </div>
+          )}
+        </div>
+      ))}
+      {decline && (
+        <Modal title="Decline this sign-up?" onClose={() => setDecline(null)} footer={<><button className="btn" onClick={() => setDecline(null)}>Cancel</button>
+          <button className="btn primary" onClick={async () => { const r = await run(() => api.declineMember(decline.id), 'Sign-up declined'); setDecline(null); if (r !== undefined) load(); }}>Decline and delete</button></>}>
+          <p>The account for <b>{decline.full_name}</b> ({decline.email}) will be deleted. They can sign up again later if this was a mistake.</p>
+        </Modal>
+      )}
+    </Panel>
+  );
+}
+
 function Team() {
   const { data, api, run, profile } = useStore();
   const [invite, setInvite] = useState(false);
@@ -37,14 +76,7 @@ function Team() {
   const roleOptions = ROLES.filter((r) => r !== 'super_admin' || isSuper);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {pending.length > 0 && (
-        <Panel icon="clock" title={`Waiting for approval (${pending.length})`}>
-          {pending.map((p) => (
-            <div key={p.id} className="setting"><Avatar profile={p} /><div className="st-t"><b>{p.full_name}</b><span>Signed up without an invitation, or access was removed</span></div>
-              <button className="btn sm primary" onClick={() => run(() => api.updateProfile(p.id, { active: true }), `${p.full_name} can now sign in as a Viewer`)}>Approve as Viewer</button></div>
-          ))}
-        </Panel>
-      )}
+      <PendingApprovals isSuper={isSuper} count={pending.length} />
       <Panel icon="users" title="Team" right={<button className="btn sm primary" onClick={() => setInvite(true)}><Icon name="userplus" size={16} />Invite</button>} bodyClass="">
         <div className="list" style={{ marginTop: 12 }}><table className="tbl"><thead><tr><th>Member</th><th>Role</th><th>Active items</th><th /></tr></thead><tbody>
           {members.map((p) => (
