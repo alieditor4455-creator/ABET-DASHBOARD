@@ -65,6 +65,8 @@ export interface Asset {
   id: string; item_id: string | null; name: string; kind: 'Video' | 'Graphic' | 'PDF' | 'Reference';
   storage_path: string; size_bytes: number; state: 'ready' | 'published' | 'archived';
   backup_verified: boolean; created_by: string; created_at: string;
+  /** Smaller copy for watching during review; the full file stays in storage_path. */
+  preview_path?: string | null; preview_size_bytes?: number | null;
 }
 
 export interface Activity { id: number; item_id: string | null; actor_id: string | null; via: 'app' | 'claude' | 'system'; message: string; created_at: string; kind?: 'content' | 'signup' | 'signin' | 'team' | 'style' | 'claude' }

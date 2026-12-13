@@ -104,8 +104,9 @@ export function createSupabaseApi(url: string, key: string): Api {
       return asset;
     },
     async updateAsset(id, patch) { ok(await sb.from('assets').update(patch).eq('id', id)); },
-    async assetUrl(a) {
-      const r = await sb.storage.from(BUCKET).createSignedUrl(a.storage_path, 60 * 30);
+    async assetUrl(a, quality = 'view') {
+      const path = quality === 'view' && a.preview_path ? a.preview_path : a.storage_path;
+      const r = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 30, quality === 'full' ? { download: a.name } : undefined);
       if (r.error) throw new Error(r.error.message);
       return r.data.signedUrl;
     },

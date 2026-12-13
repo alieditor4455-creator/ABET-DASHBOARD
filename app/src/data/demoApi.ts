@@ -164,7 +164,7 @@ export function createDemoApi(): Api {
     async saveCaption(itemId, platform, body) { const c = captions.find((x) => x.item_id === itemId && x.platform === platform); if (c) c.body = body; else captions.push({ item_id: itemId, platform, body }); },
     async listAssets() { return delay([...assets]); },
     async uploadAsset(file, itemId, kind) {
-      if (file.size > 50 * 1024 * 1024) fail('Payload too large');
+      if (file.size > 500 * 1024 * 1024) fail('Payload too large');
       const a: Asset = { id: uuid(), item_id: itemId, name: file.name, kind, storage_path: `demo/${uuid()}`, size_bytes: file.size, state: 'ready', backup_verified: false, created_by: me.id, created_at: new Date().toISOString() };
       blobs.set(a.storage_path, URL.createObjectURL(file)); assets.unshift(a); await api.log(`uploaded ${file.name}`, itemId); return delay(a);
     },

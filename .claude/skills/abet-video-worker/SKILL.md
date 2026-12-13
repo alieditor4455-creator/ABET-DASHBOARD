@@ -40,8 +40,9 @@ Process requests oldest first, at most **3 per run** (the rest wait for the next
    - slides/image: `node video/render.mjs plan.json /tmp/abet-<job_id>/slides`
    - pdf: `node video/render.mjs plan.json /tmp/abet-<job_id>/<slug>.pdf`
    For a video, check 3–4 frames with ffmpeg (`ffmpeg -ss <t> -i file.mp4 -frames:v 1 f.png`) before uploading.
-7. **Upload:** `report_video_progress` stage "Uploading", progress 90. For each file, `get_upload_url` (file name with extension; aspect in the name, `:` replaced by `x`), then run the `curl -X PUT ... --data-binary @file` it returns. Files must be under 50 MB.
-8. **Deliver:** `complete_video_job` with every uploaded `path`, a display `name` (with extension), `kind` (`Video` / `Graphic` / `PDF`) and a short `note` (shape, length, anything the reviewer should check).
+7. **Upload:** `report_video_progress` stage "Uploading", progress 90. For each file, `get_upload_url` (file name with extension; aspect in the name, `:` replaced by `x`), then run the `curl -X PUT ... --data-binary @file` it returns. Files must be under 500 MB.
+   - **MP4s over 40 MB also get a preview copy** the team watches during review (saves bandwidth; a 200 MB video becomes about 20 MB): `ffmpeg -y -i <name>.mp4 -vf "scale='min(1280,iw)':-2" -c:v libx264 -preset veryfast -crf 28 -maxrate 2500k -bufsize 5000k -c:a aac -b:a 96k -movflags +faststart <name>-preview.mp4`. Upload it with its own `get_upload_url` (file name `<name>-preview.mp4`). Don't list it as a separate file. Skip it for smaller videos.
+8. **Deliver:** `complete_video_job` with every uploaded `path`, for videos its `preview_path` (the -preview.mp4 path), a display `name` (with extension), `kind` (`Video` / `Graphic` / `PDF`) and a short `note` (shape, length, anything the reviewer should check).
 
 If anything blocks you (missing facts, render error you can't fix, upload failure after 2 retries), call `fail_video_job` with a plain-language reason and what the requester can do, then continue with the next request.
 

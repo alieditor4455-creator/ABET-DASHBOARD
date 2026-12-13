@@ -35,13 +35,13 @@ reset role;
 select pg_temp.u('00000000-0000-0000-0000-000000000002');
 select pg_temp.c5('non-claimer cannot report progress', $q$ select public.video_job_progress('50000000-0000-0000-0000-000000000001','x',70) $q$, true);
 reset role;
-insert into storage.objects (bucket_id, name, metadata) values ('content','jobs/50000000-0000-0000-0000-000000000001/v.mp4','{"size":2704284}');
+insert into storage.objects (bucket_id, name, metadata) values ('content','jobs/50000000-0000-0000-0000-000000000001/v.mp4','{"size":2704284}'), ('content','jobs/50000000-0000-0000-0000-000000000001/v-preview.mp4','{"size":400000}');
 select pg_temp.u('00000000-0000-0000-0000-000000000001');
-select pg_temp.c5('claimer completes job', $q$ select public.complete_video_job('50000000-0000-0000-0000-000000000001','[{"path":"jobs/50000000-0000-0000-0000-000000000001/v.mp4","name":"How ABET works.mp4","kind":"Video"}]','16:9, 39 s') $q$, false);
+select pg_temp.c5('claimer completes job', $q$ select public.complete_video_job('50000000-0000-0000-0000-000000000001','[{"path":"jobs/50000000-0000-0000-0000-000000000001/v.mp4","preview_path":"jobs/50000000-0000-0000-0000-000000000001/v-preview.mp4","name":"How ABET works.mp4","kind":"Video"}]','16:9, 39 s') $q$, false);
 reset role;
 select pg_temp.c5('asset saved, job done, item in review, requester notified', $q$ do $d$ begin
   if (select status from public.production_jobs where id='50000000-0000-0000-0000-000000000001') <> 'succeeded' then raise exception 'job'; end if;
-  if not exists (select 1 from public.assets a join public.production_jobs j on j.result_asset_id=a.id where j.id='50000000-0000-0000-0000-000000000001' and a.size_bytes=2704284) then raise exception 'asset'; end if;
+  if not exists (select 1 from public.assets a join public.production_jobs j on j.result_asset_id=a.id where j.id='50000000-0000-0000-0000-000000000001' and a.size_bytes=2704284 and a.preview_path like '%v-preview.mp4' and a.preview_size_bytes=400000) then raise exception 'asset'; end if;
   if (select status from public.content_items where id='20000000-0000-0000-0000-000000000009') <> 'in_review' then raise exception 'item'; end if;
   if not exists (select 1 from public.notifications where user_id='00000000-0000-0000-0000-000000000002' and message like '%How ABET works%ready') then raise exception 'notify'; end if; end $d$ $q$, false);
 

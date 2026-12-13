@@ -506,7 +506,7 @@ function briefText(item: ContentItem, script: Script, styleName: string, spec: [
     'STYLE SPECIFICATIONS', ...spec.map(([k, v]) => `- ${k}: ${v}`), '', 'SCRIPT',
     ...script.units.flatMap((u) => [`[${u.label}${u.tc ? ` · ${u.tc}` : ''}]`, u.vo, u.on ? `On screen: ${u.on}` : '', u.vis ? `Visual: ${u.vis}` : '', '']).filter((l, i, a) => !(l === '' && a[i - 1] === '')),
     'BRAND RULES', '- ABET logo top-left; brand red #AE1818 and ink #191B22; Space Grotesk headings, Poppins text.',
-    '- End card must show the risk warning. Label all prices "Example".', '- Max file size for upload: 50 MB.',
+    '- End card must show the risk warning. Label all prices "Example".', '- Max file size for upload: 500 MB.',
   ];
   return lines.join('\n');
 }
@@ -525,7 +525,7 @@ function ProduceStep({ item, script, assets, reload, onNext }: { item: ContentIt
 
   const upload = async (files: FileList | null) => {
     const f = files?.[0]; if (!f) return;
-    if (f.size > 50 * 1024 * 1024) { await run(() => Promise.reject(new Error('Payload too large'))); return; }
+    if (f.size > 500 * 1024 * 1024) { await run(() => Promise.reject(new Error('Payload too large'))); return; }
     setUploading(true);
     await run(() => api.uploadAsset(f, item.id, T.kind), 'File uploaded and saved to the Asset Library');
     setUploading(false); await reload();
@@ -558,7 +558,7 @@ function ProduceStep({ item, script, assets, reload, onNext }: { item: ContentIt
             <label className={`dropzone${over ? ' on' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}>
               {uploading ? <Icon name="loader" spin size={22} /> : <Icon name="upload" size={22} />}
               <b>{uploading ? 'Uploading…' : assets.length ? 'Upload a new version' : `Upload the finished ${T.kind.toLowerCase()}`}</b>
-              <span>Up to 50 MB. Saved to the Asset Library automatically.</span>
+              <span>Up to 500 MB. Saved to the Asset Library automatically.</span>
               <input type="file" hidden accept={accept} onChange={(e) => upload(e.target.files)} disabled={uploading} />
             </label>
           )}
@@ -641,7 +641,7 @@ function ReviewStep({ item, script, assets, videoJob, onNext, onBack }: { item: 
 function DownloadButton({ asset }: { asset: Asset }) {
   const { api, toast } = useStore();
   return <button className="btn" onClick={async () => {
-    try { const u = await api.assetUrl(asset); if (!u) { toast('No file in demo mode', 'info'); return; } const a = document.createElement('a'); a.href = u; a.download = asset.name; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    try { const u = await api.assetUrl(asset, 'full'); if (!u) { toast('No file in demo mode', 'info'); return; } const a = document.createElement('a'); a.href = u; a.download = asset.name; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     catch { toast('Couldn’t get the download link', 'alert'); }
   }}><Icon name="download" />Download</button>;
 }

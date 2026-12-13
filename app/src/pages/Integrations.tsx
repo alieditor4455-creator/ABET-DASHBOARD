@@ -44,7 +44,7 @@ export function Integrations() {
           <p>{api.mode === 'demo' ? 'Demo mode: sample data held in this browser tab.' : 'Supabase (Tokyo). Content, scripts, team and approvals. Rules are enforced in the database.'}</p>{res(db)}
           <div className="cf"><button className="btn sm" onClick={test}><Icon name="zap" size={16} />Test connection</button></div></section>
         <section className="panel conn"><div className="conn-top"><span className="ico"><Icon name="cloud" /></span><b>File storage</b>{chip(st)}</div>
-          <p>Private Supabase storage. 1 GB on the free plan, 50 MB per file.</p>{res(st)}
+          <p>Private Supabase storage. 100 GB on Supabase Pro, up to 500 MB per file.</p>{res(st)}
           <div className="cf"><button className="btn sm" onClick={test}><Icon name="zap" size={16} />Test connection</button></div></section>
         <section className="panel conn"><div className="conn-top"><span className="ico"><Icon name="sparkles" /></span><b>Claude connector</b><Chip cls="st-ok">Live</Chip></div>
           <p>Claude (Claude chat or Claude Code) connects to the dashboard to read the Brand Kit and styles, write scripts, and make videos from the queue. Address: <code>{typeof window !== 'undefined' ? window.location.origin : ''}/mcp</code></p>

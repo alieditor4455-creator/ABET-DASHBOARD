@@ -154,7 +154,7 @@ function StyleEditor({ style, onClose, onSaved }: { style: Style; onClose: () =>
         {refs.map((r) => <div key={r.id} className="handle"><Icon name={r.name.match(/\.(mp4|mov|webm|m4v)$/i) ? 'film' : 'image'} size={16} /><span>{r.name}</span><span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{fmtBytes(r.size_bytes)}</span>
           <button className="icon-btn" aria-label={`Remove ${r.name}`} onClick={() => save({ reference_asset_ids: d.reference_asset_ids.filter((x) => x !== r.id) })}><Icon name="x" /></button></div>)}
         <label className={`dropzone${over ? ' on' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files, 'reference'); }}>
-          {busy ? <Icon name="loader" spin size={22} /> : <Icon name="upload" size={22} />}<b>Upload references</b><span>Videos, images or design files, up to 50 MB each.</span>
+          {busy ? <Icon name="loader" spin size={22} /> : <Icon name="upload" size={22} />}<b>Upload references</b><span>Videos, images or design files, up to 500 MB each.</span>
           <input type="file" hidden multiple accept="video/*,image/*,application/pdf" onChange={(e) => upload(e.target.files, 'reference')} /></label>
       </section>
 

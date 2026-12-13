@@ -41,7 +41,8 @@ export interface Api {
   listAssets(): Promise<Asset[]>;
   uploadAsset(file: File, itemId: string | null, kind: Asset['kind']): Promise<Asset>;
   updateAsset(id: string, patch: Partial<Pick<Asset, 'state' | 'item_id' | 'name'>>): Promise<void>;
-  assetUrl(a: Asset): Promise<string>;
+  /** 'view' plays the small preview copy when there is one; 'full' is the original file (downloads, publishing). */
+  assetUrl(a: Asset, quality?: 'view' | 'full'): Promise<string>;
   saveStyle(s: Partial<Style> & { name: string; category: Style['category'] }): Promise<Style>;
   listReferences(): Promise<StyleReference[]>;
   /** Team activity log for admins (newest first). */
@@ -90,6 +91,6 @@ export function friendlyError(e: unknown): string {
   if (/Invalid login credentials/i.test(msg)) return 'That email and password don’t match.';
   if (/Email not confirmed/i.test(msg)) return 'Confirm your email first. Check your inbox for the link.';
   if (/Failed to fetch|NetworkError/i.test(msg)) return 'Can’t reach the server. Check your connection and try again.';
-  if (/exceeded the maximum allowed size|Payload too large/i.test(msg)) return 'That file is over the 50 MB limit.';
+  if (/exceeded the maximum allowed size|Payload too large/i.test(msg)) return 'That file is over the 500 MB limit.';
   return msg.replace(/^ERROR:\s*/, '');
 }

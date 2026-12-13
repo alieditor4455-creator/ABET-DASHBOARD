@@ -253,7 +253,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'get_upload_url', title: 'Get a secure upload link',
-    description: 'Returns a one-time link to upload a finished file for a claimed request. Upload with: curl -sS -X PUT -H "Content-Type: <type>" --data-binary @<file> "<upload_url>". Then pass the returned path to complete_video_job. Files up to 50 MB.',
+    description: 'Returns a one-time link to upload a finished file for a claimed request. Upload with: curl -sS -X PUT -H "Content-Type: <type>" --data-binary @<file> "<upload_url>". Then pass the returned path to complete_video_job. Files up to 500 MB. For MP4s over 40 MB also upload a small preview copy (name ending -preview.mp4, 720p, CRF 28 capped at 2.5 Mbps) and pass it as preview_path.',
     inputSchema: { type: 'object', required: ['job_id', 'file_name'], properties: { job_id: uuid('Claimed request id'), file_name: str('File name, e.g. how-abet-works-16x9.mp4, slide-01.png, guide.pdf') } },
     run: async (a, ctx) => {
       const job = must(await ctx.db.from('production_jobs').select('id,status,claimed_by,kind').eq('id', a.job_id as string).maybeSingle(), 'Reading the request') as Json | null;
@@ -272,7 +272,7 @@ export const TOOLS: Tool[] = [
     description: 'Marks a claimed request as done after the files are uploaded. Saves each file to the Asset Library, moves the item to In review and notifies the requester. kind is Video for MP4, Graphic for PNG/JPG, PDF for PDF.',
     inputSchema: { type: 'object', required: ['job_id', 'files'], properties: {
       job_id: uuid('Claimed request id'), note: str('Short note for the reviewer, e.g. "16:9, 62 seconds, captions on"'),
-      files: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'object', required: ['path', 'kind'], properties: { path: str('Path returned by get_upload_url'), name: str('Display name in the Asset Library'), kind: { type: 'string', enum: ['Video', 'Graphic', 'PDF'] } } } },
+      files: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'object', required: ['path', 'kind'], properties: { path: str('Path returned by get_upload_url'), preview_path: str('Videos: path of the small preview copy (-preview.mp4) the team watches during review'), name: str('Display name in the Asset Library'), kind: { type: 'string', enum: ['Video', 'Graphic', 'PDF'] } } } },
     } },
     run: async (a, ctx) => {
       const r = must(await ctx.db.rpc('complete_video_job', { p_job: a.job_id, p_files: a.files, p_note: a.note ? String(a.note).slice(0, 300) : null }), 'Finishing the request') as Json;

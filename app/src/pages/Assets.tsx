@@ -35,7 +35,7 @@ export function Assets() {
   const list = assets.filter(FILTER[tab]);
   const itemOf = (a: Asset) => data.items.find((i) => i.id === a.item_id);
   const motifOf = (a: Asset) => data.styles.find((s) => s.id === itemOf(a)?.style_id)?.motif ?? (a.kind === 'PDF' ? 'pdfdoc' : a.kind === 'Graphic' ? 'post' : 'cine');
-  const url = async (a: Asset) => { try { const u = await api.assetUrl(a); if (!u) toast('Sample item: no real file in demo mode', 'info'); return u; } catch { toast('Couldn’t get the file link', 'alert'); return ''; } };
+  const url = async (a: Asset, quality: 'view' | 'full' = 'view') => { try { const u = await api.assetUrl(a, quality); if (!u) toast('Sample item: no real file in demo mode', 'info'); return u; } catch { toast('Couldn’t get the file link', 'alert'); return ''; } };
 
   return (
     <div className="page">
@@ -56,7 +56,7 @@ export function Assets() {
                 <Thumb motif={motifOf(a)}><span className="ar">{a.kind}</span>
                   <span className="acts">
                     <button aria-label="Preview" title="Preview" onClick={async () => { const u = await url(a); if (u) setPreview({ a, url: u }); }}><Icon name="eye" size={16} /></button>
-                    <button aria-label="Download" title="Download" onClick={async () => { const u = await url(a); if (u) window.open(u, '_blank', 'noopener'); }}><Icon name="download" size={16} /></button>
+                    <button aria-label="Download" title="Download" onClick={async () => { const u = await url(a, 'full'); if (u) window.open(u, '_blank', 'noopener'); }}><Icon name="download" size={16} /></button>
                     {it && <button aria-label="Open in Studio" title="Open in Studio" onClick={() => navigate(`/studio/${it.id}`)}><Icon name="repeat" size={16} /></button>}
                     {it && (it.status === 'approved' || it.status === 'completed') && a.state !== 'archived' && <button aria-label="Publish" title="Publish" onClick={() => setPublish(a)}><Icon name="send" size={16} /></button>}
                     <button aria-label={a.state === 'archived' ? 'Restore' : 'Archive'} title={a.state === 'archived' ? 'Restore' : 'Archive'}

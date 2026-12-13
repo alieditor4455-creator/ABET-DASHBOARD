@@ -48,3 +48,8 @@ select pg_temp.c8('declined account is gone', $q$ do $d$ begin if exists (select
 select pg_temp.c8('approved person has chosen role', $q$ do $d$ begin if (select role::text||active::text from public.profiles where id='00000000-0000-0000-0000-0000000000a2') <> 'graphic_designertrue' then raise exception 'wrong'; end if; end $d$ $q$, false);
 
 select case when bool_and(ok) then 'Update 8 tests passed' else 'Update 8 tests FAILED' end from pg_temp.r8;
+
+-- Update 9: preview copies and the 500 MB limit.
+select pg_temp.c8('bucket allows 500 MB files', $q$ do $d$ begin if (select file_size_limit from storage.buckets where id='content') <> 524288000 then raise exception 'wrong'; end if; end $d$ $q$, false);
+select pg_temp.c8('assets have a preview column', $q$ select preview_path, preview_size_bytes from public.assets limit 1 $q$, false);
+select case when bool_and(ok) then 'Update 9 tests passed' else 'Update 9 tests FAILED' end from pg_temp.r8;

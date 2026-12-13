@@ -104,7 +104,7 @@ function AddReference({ type, onClose, onAdded }: { type: ContentType; onClose: 
   const [url, setUrl] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
-  const tooBig = files.some((f) => f.size > 50 * 1024 * 1024);
+  const tooBig = files.some((f) => f.size > 500 * 1024 * 1024);
   const linkOk = !url.trim() || /^https?:\/\/\S+$/i.test(url.trim());
   const ready = title.trim() && (files.length || url.trim()) && linkOk && !tooBig;
   const save = async () => {
@@ -125,8 +125,8 @@ function AddReference({ type, onClose, onAdded }: { type: ContentType; onClose: 
         <div className="field"><label htmlFor="rc">Category</label><select id="rc" className="select" value={t} onChange={(e) => setT(e.target.value as ContentType)}>{TYPE_KEYS.map((k) => <option key={k} value={k}>{TYPES[k].name}</option>)}</select></div>
         <div className="field"><label htmlFor="rt">Name</label><input id="rt" className="input" maxLength={100} placeholder="e.g. Academy film, Bold red poster" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="field"><label htmlFor="rn">What do you like about it?</label><textarea id="rn" className="textarea" rows={3} maxLength={1000} placeholder="e.g. The glowing cards, the word-by-word captions, the calm pacing" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-        <div className="field"><label htmlFor="rf">Files (videos, images or PDFs, up to 50 MB each)</label><input id="rf" type="file" multiple accept="video/*,image/*,application/pdf" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-          {tooBig && <Notice kind="err" icon="alert">One file is over 50 MB. Trim it or export a smaller version.</Notice>}</div>
+        <div className="field"><label htmlFor="rf">Files (videos, images or PDFs, up to 500 MB each)</label><input id="rf" type="file" multiple accept="video/*,image/*,application/pdf" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+          {tooBig && <Notice kind="err" icon="alert">One file is over 500 MB. Trim it or export a smaller version.</Notice>}</div>
         <div className="field"><label htmlFor="ru">Or a link (optional)</label><input id="ru" className="input" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
           {!linkOk && <span className="muted" style={{ fontSize: 12 }}>Links start with https://</span>}
           <span className="muted" style={{ fontSize: 12 }}>Files work best. Claude may not be able to open Instagram or TikTok links.</span></div>
